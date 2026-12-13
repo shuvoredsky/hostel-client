@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { IListingFilters } from "@/types/listing.types";
+import SmartSearchBox from "./SmartSearchBox";
 
 const listingTypes = [
   { value: "", label: "All Types" },
@@ -65,21 +66,110 @@ export default function ListingFilters({ filters }: ListingFiltersProps) {
     filters.genderPreference || ""
   );
 
-  const applyFilters = () => {
+  const pushFilterParams = (next: {
+    search?: string;
+    type?: string;
+    area?: string;
+    minPrice?: string;
+    maxPrice?: string;
+    sort?: string;
+    genderPreference?: string;
+  }) => {
     const params = new URLSearchParams();
-    if (search) params.set("search", search);
-    if (type) params.set("type", type);
-    if (area) params.set("area", area);
-    if (minPrice) params.set("minPrice", minPrice);
-    if (maxPrice) params.set("maxPrice", maxPrice);
-    if (sort) {
-      const [sortBy, sortOrder] = sort.split("-");
+    if (next.search) params.set("search", next.search);
+    if (next.type) params.set("type", next.type);
+    if (next.area) params.set("area", next.area);
+    if (next.minPrice) params.set("minPrice", next.minPrice);
+    if (next.maxPrice) params.set("maxPrice", next.maxPrice);
+    if (next.sort) {
+      const [sortBy, sortOrder] = next.sort.split("-");
       params.set("sortBy", sortBy);
       params.set("sortOrder", sortOrder);
     }
-    if (genderPreference) params.set("genderPreference", genderPreference);
+    if (next.genderPreference) {
+      params.set("genderPreference", next.genderPreference);
+    }
     params.set("page", "1");
     router.push(`/listings?${params.toString()}`);
+  };
+
+  const applyFilters = () => {
+    pushFilterParams({
+      search,
+      type,
+      area,
+      minPrice,
+      maxPrice,
+      sort,
+      genderPreference,
+    });
+  };
+
+  const handleApplyParsedFilters = (parsed: IListingFilters) => {
+    const nextSearch = parsed.search || "";
+    const nextType = parsed.type || "";
+    const nextArea = parsed.area || "";
+    const nextMinPrice =
+      parsed.minPrice !== undefined ? String(parsed.minPrice) : "";
+    const nextMaxPrice =
+      parsed.maxPrice !== undefined ? String(parsed.maxPrice) : "";
+    const nextSort = parsed.sortBy
+      ? `${parsed.sortBy}-${parsed.sortOrder || "asc"}`
+      : "";
+    const nextGender = parsed.genderPreference || "";
+
+    setSearch(nextSearch);
+    setType(nextType);
+    setArea(nextArea);
+    setMinPrice(nextMinPrice);
+    setMaxPrice(nextMaxPrice);
+    setSort(nextSort);
+    setGenderPreference(nextGender);
+
+    pushFilterParams({
+      search: nextSearch,
+      type: nextType,
+      area: nextArea,
+      minPrice: nextMinPrice,
+      maxPrice: nextMaxPrice,
+      sort: nextSort,
+      genderPreference: nextGender,
+    });
+  };
+
+  const handleRemoveChip = (key: keyof IListingFilters) => {
+    const next = {
+      search,
+      type,
+      area,
+      minPrice,
+      maxPrice,
+      sort,
+      genderPreference,
+    };
+    if (key === "search") {
+      setSearch("");
+      next.search = "";
+    } else if (key === "type") {
+      setType("");
+      next.type = "";
+    } else if (key === "area") {
+      setArea("");
+      next.area = "";
+    } else if (key === "minPrice") {
+      setMinPrice("");
+      next.minPrice = "";
+    } else if (key === "maxPrice") {
+      setMaxPrice("");
+      next.maxPrice = "";
+    } else if (key === "sortBy") {
+      setSort("");
+      next.sort = "";
+    } else if (key === "genderPreference") {
+      setGenderPreference("");
+      next.genderPreference = "";
+    }
+    pushFilterParams(next);
   };
 
   const clearFilters = () => {
@@ -116,6 +206,12 @@ export default function ListingFilters({ filters }: ListingFiltersProps) {
           </button>
         )}
       </div>
+
+      {/* Smart Search (hidden when feature flag is off) */}
+      <SmartSearchBox
+        onApplyParsedFilters={handleApplyParsedFilters}
+        onRemoveChip={handleRemoveChip}
+      />
 
       {/* Search */}
       <div className="space-y-1.5">
