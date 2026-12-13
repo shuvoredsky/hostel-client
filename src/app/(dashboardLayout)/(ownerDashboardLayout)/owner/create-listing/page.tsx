@@ -27,9 +27,10 @@ import {
   BedDouble,
   Users,
 } from "lucide-react";
-import { createListing } from "@/services/listing.services";
+import { createListing } from "@/services/listing.client.services";
 import { Switch } from "@/components/ui/switch";
 import { createListingSchema, CreateListingFormData } from "@/zod/listing.validation";
+import AiListingCopyHelper from "@/components/modules/Owner/AiListingCopyHelper";
 
 type ListingType = "ROOM" | "SEAT" | "BASHA";
 
@@ -101,6 +102,7 @@ export default function CreateListingPage() {
     register,
     handleSubmit,
     setValue,
+    getValues,
     control,
     formState: { errors, isSubmitting },
   } = useForm<CreateListingFormData>({
@@ -239,6 +241,18 @@ export default function CreateListingPage() {
           <h3 className="font-semibold text-slate-900 dark:text-white text-sm">
             Basic Information
           </h3>
+
+          {/* AI Listing Copy Helper (hidden when feature flag is off) */}
+          <AiListingCopyHelper
+            getValues={getValues}
+            onConfirmApply={({ title, description }) => {
+              setValue("title", title, { shouldValidate: true, shouldDirty: true });
+              setValue("description", description, {
+                shouldValidate: true,
+                shouldDirty: true,
+              });
+            }}
+          />
 
           {/* Title */}
           <div className="space-y-1.5">

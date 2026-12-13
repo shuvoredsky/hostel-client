@@ -70,6 +70,7 @@ export interface IListingFilters {
   page?: number;
   limit?: number;
   genderPreference?: GenderPreference;
+  hasDiscount?: boolean;
 }
 
 export interface ICreateListingInput {
