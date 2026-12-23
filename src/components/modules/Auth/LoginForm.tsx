@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Eye, EyeOff, LogIn, Mail, Lock } from "lucide-react";
+import { Eye, EyeOff, LogIn, Mail, Lock, Shield, Building2, GraduationCap } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,9 +16,31 @@ import { login } from "@/services/auth.client.services";
 import { useAuth } from "@/providers/AuthProvider";
 import { getDefaultDashboardRoute } from "@/lib/authUtils";
 
+const DEMO_ACCOUNTS = [
+  {
+    role: "Admin",
+    email: "kumarshuvo265@gmail.com",
+    password: "12345678",
+    icon: Shield,
+  },
+  {
+    role: "Owner",
+    email: "owner@gmail.com",
+    password: "12345678",
+    icon: Building2,
+  },
+  {
+    role: "Student",
+    email: "student@gmail.com",
+    password: "12345678",
+    icon: GraduationCap,
+  },
+] as const;
+
 export default function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedDemo, setSelectedDemo] = useState<string | null>(null);
   const { setUser, refetchUser } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -27,10 +49,20 @@ export default function LoginForm() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
   });
+
+  const handleFillDemo = (account: (typeof DEMO_ACCOUNTS)[number]) => {
+    setValue("email", account.email, { shouldValidate: true, shouldDirty: true });
+    setValue("password", account.password, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+    setSelectedDemo(account.role);
+  };
 
 const onSubmit = async (data: LoginInput) => {
   try {
@@ -64,13 +96,41 @@ const onSubmit = async (data: LoginInput) => {
       className="w-full max-w-md"
     >
       {/* Header */}
-      <div className="text-center mb-8">
+      <div className="text-center mb-6">
         <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">
           Welcome Back
         </h1>
         <p className="text-slate-500 dark:text-slate-400">
           Sign in to your DhakaStay account
         </p>
+      </div>
+
+      {/* Quick Demo Credentials */}
+      <div className="mb-6">
+        <p className="text-xs font-medium text-slate-400 text-center mb-2.5">
+          Quick Demo Login (Click to auto-fill)
+        </p>
+        <div className="grid grid-cols-3 gap-2">
+          {DEMO_ACCOUNTS.map((account) => {
+            const Icon = account.icon;
+            const isSelected = selectedDemo === account.role;
+            return (
+              <button
+                key={account.role}
+                type="button"
+                onClick={() => handleFillDemo(account)}
+                className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
+                  isSelected
+                    ? "bg-emerald-600 text-white border-emerald-500 shadow-sm"
+                    : "bg-white/5 text-slate-200 border-white/10 hover:border-emerald-500/60 hover:bg-emerald-500/10"
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {account.role}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Form */}
